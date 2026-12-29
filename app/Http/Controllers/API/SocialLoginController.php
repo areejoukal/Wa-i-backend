@@ -52,6 +52,10 @@ class SocialLoginController extends Controller
      */
     public function handleProviderCallback(string $provider)
     {
+        $frontendUrl = rtrim(config('app.frontend_url', 'http://localhost:8000'), '/');
+        $frontendOrigin = parse_url($frontendUrl, PHP_URL_SCHEME) . '://' . parse_url($frontendUrl, PHP_URL_HOST)
+            . (parse_url($frontendUrl, PHP_URL_PORT) ? ':' . parse_url($frontendUrl, PHP_URL_PORT) : '');
+
         try {
             /** @var \Laravel\Socialite\Two\GoogleProvider|\Laravel\Socialite\Two\FacebookProvider|\Laravel\Socialite\Two\LinkedInProvider $socialite */
             $socialite = Socialite::driver($provider);
@@ -173,11 +177,11 @@ class SocialLoginController extends Controller
                             type: 'social-login-success',
                             token: userToken,
                             user: userData
-                        }, '*');
+                        }, '{$frontendOrigin}');
                         window.close();
                     } else {
                         // ✅ إذا لم تكن هناك نافذة أصلية، التوجيه مباشرة
-                    window.location.href = '".env('APP_URL')."/Dashboard.html?token=' + userToken + '&user=' + encodeURIComponent(JSON.stringify(userData));
+                    window.location.href = '{$frontendUrl}/Login.html?error=social_login';
                     }
                 </script>
             </body>
@@ -213,7 +217,7 @@ class SocialLoginController extends Controller
                         window.opener.postMessage({
                             type: 'social-login-error',
                             error: 'حدث خطأ في تسجيل الدخول عبر {$provider}'
-                        }, '*');
+                        }, '{$frontendOrigin}');
                     }
                 </script>
             </body>

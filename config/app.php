@@ -57,6 +57,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // أصل الفرونت إند الذي يستقبل نتيجة الدخول الاجتماعي عبر postMessage
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:8000'),
+
     'asset_url' => env('ASSET_URL'),
 
     /*
