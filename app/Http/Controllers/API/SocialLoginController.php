@@ -114,6 +114,8 @@ class SocialLoginController extends Controller
                     $user->save();
                     $profileImageUrl = Storage::url($avatarName);
                     Log::info('تم تحميل صورة المستخدم: ' . $profileImageUrl);
+                } catch (\Illuminate\Validation\ValidationException $e) {
+                    throw $e;
                 } catch (\Exception $e) {
                     Log::error('فشل تحميل الصورة: ' . $e->getMessage());
                     $profileImageUrl = $socialUser->getAvatar();
@@ -189,6 +191,8 @@ class SocialLoginController extends Controller
             ";
             exit;
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('خطأ في تسجيل الدخول الاجتماعي: ' . $e->getMessage());
             Log::error('Stack trace: ' . $e->getTraceAsString());
@@ -210,7 +214,6 @@ class SocialLoginController extends Controller
             <body>
                 <h1 class='error'>حدث خطأ</h1>
                 <p class='detail'>خطأ في تسجيل الدخول عبر {$provider}</p>
-                <p class='detail' style='font-size: 12px; opacity: 0.7;'>" . htmlspecialchars($e->getMessage()) . "</p>
                 <button onclick='window.close()'>إغلاق</button>
                 <script>
                     if (window.opener) {

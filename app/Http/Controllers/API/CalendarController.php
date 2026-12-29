@@ -39,11 +39,13 @@ class CalendarController extends Controller
                 'data' => $events
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب أحداث التقويم',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -81,11 +83,13 @@ class CalendarController extends Controller
                 'data' => $event
             ], 201);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في إنشاء الحدث',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -155,11 +159,13 @@ class CalendarController extends Controller
                 'data' => $event
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تحديث الحدث',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -211,11 +217,13 @@ class CalendarController extends Controller
                 ]
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في حذف الحدث',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -239,11 +247,13 @@ class CalendarController extends Controller
                 'data' => $events
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب أحداث اليوم',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -277,11 +287,13 @@ class CalendarController extends Controller
                 ]
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب أحداث الشهر',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -305,11 +317,13 @@ class CalendarController extends Controller
                 'data' => $event
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تحديث حالة الحدث',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -372,7 +386,7 @@ class CalendarController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في ضبط التذكير',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }

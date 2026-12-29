@@ -59,11 +59,13 @@ class TaskController extends Controller
                 ]
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب المهام',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -101,11 +103,13 @@ class TaskController extends Controller
                 'challenge' => $challengeData
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'المهمة غير موجودة',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 404);
         }
     }
@@ -167,18 +171,20 @@ class TaskController extends Controller
                 'data' => $task
             ], 201);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('خطأ في إنشاء المهمة:', [
-                'message' => $e->getMessage(),
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'file' => $e->getFile(),
                 'line' => $e->getLine()
             ]);
             
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ في إنشاء المهمة: ' . $e->getMessage(),
-                'error' => $e->getMessage()
+                'message' => 'حدث خطأ في إنشاء المهمة: ',
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -217,11 +223,13 @@ class TaskController extends Controller
                 'data' => $task
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تحديث المهمة',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -276,18 +284,20 @@ class TaskController extends Controller
                 'message' => 'تم حذف المهمة بنجاح'
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('خطأ في حذف المهمة:', [
-                'message' => $e->getMessage(),
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'file' => $e->getFile(),
                 'line' => $e->getLine()
             ]);
             
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ في حذف المهمة: ' . $e->getMessage(),
-                'error' => $e->getMessage()
+                'message' => 'حدث خطأ في حذف المهمة: ',
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -338,17 +348,19 @@ class TaskController extends Controller
                 'data' => $task
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('خطأ في تبديل حالة المهمة:', [
-                'message' => $e->getMessage(),
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'file' => $e->getFile(),
                 'line' => $e->getLine()
             ]);
             
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ في تبديل حالة المهمة: ' . $e->getMessage(),
-                'error' => $e->getMessage()
+                'message' => 'حدث خطأ في تبديل حالة المهمة: ',
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -385,11 +397,13 @@ class TaskController extends Controller
                 'data' => $stats
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب إحصائيات المهام',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -420,11 +434,13 @@ class TaskController extends Controller
                 ]
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب مهام اليوم',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -455,11 +471,13 @@ class TaskController extends Controller
                 ]
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب المهام القادمة',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -500,10 +518,12 @@ class TaskController extends Controller
                 'count' => $tasks->count()
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'فشل في جلب مهام المستخدم: ' . $e->getMessage()
+                'message' => 'فشل في جلب مهام المستخدم: '
             ], 500);
         }
     }
@@ -537,11 +557,13 @@ class TaskController extends Controller
                 ]
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب المهام',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -579,9 +601,11 @@ class TaskController extends Controller
                 
                 Log::info("تم إنشاء سجل جديد في user_challenges للمستخدم {$userId} مع task_id #{$taskId}");
             }
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::warning('فشل في ربط المهمة بـ user_challenges:', [
-                'error' => $e->getMessage(),
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'userId' => $userId,
                 'challengeId' => $challengeId,
                 'taskId' => $taskId
@@ -628,10 +652,12 @@ class TaskController extends Controller
                 'total_tasks' => $totalTasks
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::warning('فشل في تحديث الإنجاز اليومي:', [
                 'user_id' => $userId,
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ]);
         }
     }
@@ -698,8 +724,10 @@ class TaskController extends Controller
                 'is_read' => false,
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
-            Log::warning('فشل في إنشاء إشعار الإنجاز:', ['error' => $e->getMessage()]);
+            Log::warning('فشل في إنشاء إشعار الإنجاز:', ['error' => 'حدث خطأ داخلي، حاول مرة أخرى']);
         }
     }
 
@@ -722,8 +750,10 @@ class TaskController extends Controller
                 'is_read' => false,
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
-            Log::warning('فشل في إنشاء إشعار إكمال المهمة:', ['error' => $e->getMessage()]);
+            Log::warning('فشل في إنشاء إشعار إكمال المهمة:', ['error' => 'حدث خطأ داخلي، حاول مرة أخرى']);
         }
     }
 }

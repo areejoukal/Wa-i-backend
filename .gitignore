@@ -28,3 +28,4 @@ yarn-error.log
 !/storage/framework/views/.gitignore
 !/storage/logs/.gitignore
 !/bootstrap/cache/.gitignore
+/composer.phar

@@ -83,12 +83,14 @@ class AuthController extends Controller
             'user' => $user
         ], 201);
 
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
         Log::error('خطأ في التسجيل: ' . $e->getMessage());
         return response()->json([
             'success' => false,
             'message' => 'حدث خطأ في التسجيل',
-            'error' => $e->getMessage()
+            'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
         ], 500);
     }
 }
@@ -119,10 +121,12 @@ class AuthController extends Controller
                 'exists' => $exists
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'exists' => false,
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -206,12 +210,14 @@ class AuthController extends Controller
                 'user' => $user
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('Login Error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تسجيل الدخول',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -272,12 +278,14 @@ class AuthController extends Controller
                 'user' => $user
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('Auto Login Error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تسجيل الدخول التلقائي',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -303,11 +311,13 @@ class AuthController extends Controller
                 'message' => 'تم تسجيل الخروج بنجاح'
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تسجيل الخروج',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -337,11 +347,13 @@ class AuthController extends Controller
                 'data' => $userData
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب بيانات المستخدم',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -411,12 +423,14 @@ class AuthController extends Controller
             'data' => $userData
         ]);
 
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
         Log::error('Update Profile Error: ' . $e->getMessage());
         return response()->json([
             'success' => false,
             'message' => 'حدث خطأ في تحديث الملف الشخصي',
-            'error' => $e->getMessage()
+            'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
         ], 500);
     }
 }
@@ -459,12 +473,14 @@ public function uploadProfileImage(Request $request)
             ]
         ]);
 
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
         Log::error('Upload Profile Image Error: ' . $e->getMessage());
         return response()->json([
             'success' => false,
             'message' => 'حدث خطأ في رفع الصورة',
-            'error' => $e->getMessage()
+            'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
         ], 500);
     }
 }
@@ -521,11 +537,13 @@ public function uploadProfileImage(Request $request)
                 'message' => 'تم تغيير كلمة المرور بنجاح'
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تغيير كلمة المرور',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -630,6 +648,8 @@ public function uploadProfileImage(Request $request)
 
             return $uniformResponse;
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('Forgot Password Error: ' . $e->getMessage());
             return $uniformResponse ?? response()->json([
@@ -716,12 +736,14 @@ public function uploadProfileImage(Request $request)
                 'message' => 'تم إعادة تعيين كلمة المرور بنجاح'
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('Reset Password Error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في إعادة تعيين كلمة المرور',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -774,6 +796,8 @@ public function uploadProfileImage(Request $request)
             
             Log::info('تم إرسال بريد التفعيل إلى: ' . $user->email);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('فشل إرسال بريد التفعيل: ' . $e->getMessage());
             throw $e;
@@ -809,9 +833,11 @@ public function uploadProfileImage(Request $request)
 
             return $this->verificationResponse('تم التفعيل بنجاح!','', true);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('Verify Email Error: ' . $e->getMessage());
-            return $this->verificationResponse('حدث خطأ', 'حدث خطأ في تفعيل الحساب: ' . $e->getMessage(), false);
+            return $this->verificationResponse('حدث خطأ', 'حدث خطأ في تفعيل الحساب، حاول مرة أخرى', false);
         }
     }
 
@@ -963,12 +989,14 @@ public function uploadProfileImage(Request $request)
                 'message' => 'إذا كان البريد مسجلا وغير مفعل، فسيصلك رابط التفعيل'
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('Resend Verification Error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في إعادة إرسال رابط التفعيل',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }

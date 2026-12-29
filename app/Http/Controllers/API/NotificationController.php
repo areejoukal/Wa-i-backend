@@ -54,11 +54,13 @@ class NotificationController extends Controller
                 ]
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ في جلب الإشعارات: ' . $e->getMessage(),
-                'error' => $e->getMessage()
+                'message' => 'حدث خطأ في جلب الإشعارات: ',
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -112,7 +114,7 @@ public function store(Request $request)
         return response()->json([
             'success' => false,
             'message' => 'حدث خطأ في إنشاء الإشعار',
-            'error' => $e->getMessage()
+            'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
         ], 500);
     }
 }
@@ -134,6 +136,8 @@ public function store(Request $request)
                 'data' => $notification
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -166,6 +170,8 @@ public function store(Request $request)
                 'message' => 'تم تحديث الإشعار'
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -193,11 +199,13 @@ public function store(Request $request)
                 'message' => 'تم تحديد الإشعار كمقروء '
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تحديث الإشعار',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -219,11 +227,13 @@ public function store(Request $request)
                 'message' => 'تم تحديد جميع الإشعارات كمقروءة '
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تحديث الإشعارات',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -247,11 +257,13 @@ public function store(Request $request)
                 'message' => 'تم حذف الإشعار '
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في حذف الإشعار',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -273,6 +285,8 @@ public function store(Request $request)
                 'count' => $count
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

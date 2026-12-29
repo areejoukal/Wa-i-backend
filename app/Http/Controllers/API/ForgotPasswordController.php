@@ -100,6 +100,8 @@ class ForgotPasswordController extends Controller
             
             return $uniformResponse;
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             // يسجل فشل البريد داخليا فقط، وتبقى الاستجابة موحدة
             // دون أي رابط أو تفاصيل.

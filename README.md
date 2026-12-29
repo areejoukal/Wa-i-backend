@@ -1,66 +1,142 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Waei (وعي) — Backend API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Waei is a Progressive Web App that helps people build self-awareness and
+reduce digital distraction. It combines daily tasks, mood tracking,
+challenges, achievements, a calendar, reminders, a mental brain-dump box,
+and an AI assistant in one Arabic, right-to-left experience.
 
-## About Laravel
+This repository is the **Laravel backend API**. The frontend lives in
+[Wa-i-frontend](https://github.com/areejoukal/Wa-i-frontend).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> Waei was built by **Areej Oukal**, a Full Stack Developer, as her
+> graduation project at the Islamic University of Gaza, where it received
+> a grade of **99%**. It is not publicly deployed yet; this code is the
+> reviewed and security-hardened graduation version.
+>
+> Portfolio: https://areej.is-a.dev/ ·
+> GitHub: https://github.com/areejoukal ·
+> LinkedIn: https://www.linkedin.com/in/areejoukal/
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## The problem
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Phones pull attention away from real goals. People lose track of their
+tasks, mood, and habits across scattered apps, so they cannot see the
+pattern behind their distraction. Waei puts tasks, mood, challenges, and
+reflection in one calm place, with an AI assistant that answers from the
+user's own data instead of generic advice.
 
-## Learning Laravel
+## Features
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Email registration with verification, password reset, social login
+  (Google, Facebook, LinkedIn via Socialite), and remember-me sessions
+- Tasks with categories, completion tracking, and challenge linking
+- Daily mood tracking with weekly views
+- Challenges library with per-day progress and achievements/badges
+- Calendar events with reminders, plus scheduled reminder delivery
+- Brain-dump box for clearing mental clutter
+- Notifications with unread counts
+- AI chat with personal context, reflections, mood analysis, task
+  suggestions, motivational quotes, mental training, and weekly reviews.
+  When no AI key is configured or the provider fails, these endpoints
+  return a respectful local Arabic fallback and say so in the response
+  (`source: "local_fallback"`) instead of pretending to be AI output
+- Admin statistics dashboard restricted to admin users
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Tech stack
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.1+, Laravel 10, Laravel Sanctum (API tokens), Socialite
+- MySQL (the schema also runs on SQLite for tests)
+- OpenRouter chat completions for AI features (optional)
+- REST API consumed by the separate frontend repository
 
-## Laravel Sponsors
+## Architecture
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```text
+Wa-i-frontend (HTML/CSS/JS PWA, Arabic RTL)
+        |  REST + Bearer token (Sanctum)
+        v
+Wa-i-backend (this repo, Laravel API)
+        |  Eloquent
+        v
+MySQL database
+```
 
-### Premium Partners
+Ownership is enforced on the server: the user id always comes from the
+token, never from the request body. Password-reset and remember-me
+tokens are stored hashed, expire, and rotate. Access tokens expire
+after 7 days, and sensitive routes are rate limited.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Local setup
 
-## Contributing
+Requirements: PHP 8.1+, Composer, MySQL (or SQLite for a quick look).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+git clone https://github.com/areejoukal/Wa-i-backend.git
+cd Wa-i-backend
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-## Code of Conduct
+Edit `.env`:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Variable | Purpose |
+| --- | --- |
+| `DB_*` | Database connection |
+| `APP_URL` | Backend URL, e.g. `http://localhost:8000` |
+| `FRONTEND_URL` | Frontend origin that receives social-login results |
+| `OPENAI_API_KEY` | OpenRouter key for AI features; leave empty to use the local fallback |
+| `GOOGLE_*`, `FACEBOOK_*`, `LINKEDIN_*` | Social login credentials (optional) |
+| `MAIL_*` | Mail server for verification and password-reset emails |
 
-## Security Vulnerabilities
+Then create the schema, seed the challenge library, and run:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan migrate
+php artisan db:seed
+php artisan serve
+```
 
-## License
+Reminders are sent by the scheduler every minute, so keep it running:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan schedule:work
+```
+
+In production, replace that with a cron entry running
+`php artisan schedule:run` every minute.
+
+## Tests
+
+```bash
+php artisan test
+```
+
+Feature tests cover account security (password reset, remember-me
+rotation, session revocation), ownership/IDOR protection, the admin
+dashboard restriction, notification unread counts, achievement deletion,
+and AI history privacy.
+
+## Honest limits and before-production checklist
+
+- This is a graduation project, not a launched product. There are no
+  public users yet, and nothing here claims otherwise.
+- **Laravel 10 is past its security-support window.** Before any real
+  production deployment: run `composer audit`, upgrade Laravel and
+  packages step by step (10 → 11 → 12) with the test suite green at
+  each step, then re-check Sanctum and Socialite compatibility.
+- Run the migrations, including the remember-token expiry column, with
+  the code that needs them.
+- Set `APP_DEBUG=false`, a real `FRONTEND_URL`, and mail credentials.
+- AI features send the user's own context to the AI provider when a key
+  is configured; review consent and data-retention wording before
+  offering them to real users.
+
+## Author
+
+**Areej Oukal** — Full Stack Developer building bilingual (Arabic/English)
+web apps with Laravel, React, and MySQL.
+
+- Website: https://areej.is-a.dev/
+- GitHub: https://github.com/areejoukal
+- LinkedIn: https://www.linkedin.com/in/areejoukal/

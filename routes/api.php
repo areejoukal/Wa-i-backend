@@ -239,12 +239,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/ai/generate-notification', [AIChatController::class, 'generateNotification'])->middleware('throttle:20,1');
         Route::get('/', [NotificationController::class, 'index']);
         Route::post('/', [NotificationController::class, 'store']);
-        Route::get('/{id}', [NotificationController::class, 'show']);
-        Route::put('/{id}', [NotificationController::class, 'update']);
-        Route::patch('/{id}/read', [NotificationController::class, 'markAsRead']);
-        Route::patch('/read-all', [NotificationController::class, 'markAllAsRead']);
+        // المسار الثابت قبل الديناميكي حتى لا يلتقط unread-count كمعرف
         Route::get('/unread-count', [NotificationController::class, 'unreadCount']);
-        Route::delete('/{id}', [NotificationController::class, 'destroy']);
+        Route::patch('/read-all', [NotificationController::class, 'markAllAsRead']);
+        Route::get('/{id}', [NotificationController::class, 'show'])->whereNumber('id');
+        Route::put('/{id}', [NotificationController::class, 'update'])->whereNumber('id');
+        Route::patch('/{id}/read', [NotificationController::class, 'markAsRead'])->whereNumber('id');
+        Route::delete('/{id}', [NotificationController::class, 'destroy'])->whereNumber('id');
     });
 
     // User Challenges
