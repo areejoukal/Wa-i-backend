@@ -36,6 +36,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        'remember_token_expires_at',
     ];
 
     /**
@@ -47,5 +48,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
         'is_active' => 'boolean',
+        'remember_token_expires_at' => 'datetime',
     ];
 }

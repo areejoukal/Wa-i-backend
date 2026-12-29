@@ -23,15 +23,15 @@ use App\Http\Controllers\API\ReminderController;
 
 // General (without documentation)
 
-Route::post('/check-email', [AuthController::class, 'checkEmail']);
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/check-email', [AuthController::class, 'checkEmail'])->middleware('throttle:10,1');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
-Route::post('/auto-login', [RememberMeController::class, 'autoLogin']);
+Route::post('/auto-login', [RememberMeController::class, 'autoLogin'])->middleware('throttle:10,1');
 Route::get('/email/verify', [AuthController::class, 'verifyEmail']);
-Route::post('/email/verification-notification', [AuthController::class, 'resendVerification']);
-Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLink']);
-Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword']);
+Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:5,1');
+Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLink'])->middleware('throttle:5,1');
+Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])->middleware('throttle:5,1');
 
 Route::get('/auth/{provider}/redirect', [SocialLoginController::class, 'redirectToProvider']);
 Route::get('/auth/{provider}/callback', [SocialLoginController::class, 'handleProviderCallback']);
@@ -148,7 +148,7 @@ Route::post('/email/verification-notification', function (Request $request) {
         'success' => true,
         'message' => 'تم إرسال رابط التحقق إلى بريدك الإلكتروني'
     ]);
-})->middleware(['auth:sanctum'])->name('verification.send');
+})->middleware(['auth:sanctum', 'throttle:5,1'])->name('verification.send');
 
 Route::middleware('auth:sanctum')->group(function () {
     
@@ -219,7 +219,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // artificial intelligence
-    Route::prefix('ai')->group(function () {
+    Route::prefix('ai')->middleware('throttle:20,1')->group(function () {
         Route::post('/reflection', [AIChatController::class, 'generateReflection']);
         Route::post('/generate-notification', [AIChatController::class, 'generateNotification']); 
         Route::post('/generate-motivation', [AIChatController::class, 'generateMotivationalMessage']);
@@ -236,7 +236,7 @@ Route::middleware('auth:sanctum')->group(function () {
     
     // notifications
     Route::prefix('notifications')->group(function () {
-        Route::post('/ai/generate-notification', [AIChatController::class, 'generateNotification']);
+        Route::post('/ai/generate-notification', [AIChatController::class, 'generateNotification'])->middleware('throttle:20,1');
         Route::get('/', [NotificationController::class, 'index']);
         Route::post('/', [NotificationController::class, 'store']);
         Route::get('/{id}', [NotificationController::class, 'show']);
