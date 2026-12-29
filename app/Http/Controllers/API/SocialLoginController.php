@@ -107,9 +107,18 @@ class SocialLoginController extends Controller
             $profileImageUrl = null;
             if ($socialUser->getAvatar()) {
                 try {
-                    $avatarContents = file_get_contents($socialUser->getAvatar());
+                    // SSRF guard: https only, image content, size cap, timeout
+                    $avatarUrl = $socialUser->getAvatar();
+                    if (!str_starts_with($avatarUrl, 'https://')) {
+                        throw new \RuntimeException('avatar url not https');
+                    }
+                    $avatarResponse = \Illuminate\Support\Facades\Http::timeout(10)->get($avatarUrl);
+                    $contentType = $avatarResponse->header('Content-Type', '');
+                    if (!$avatarResponse->ok() || !str_starts_with($contentType, 'image/') || strlen($avatarResponse->body()) > 2 * 1024 * 1024) {
+                        throw new \RuntimeException('avatar response rejected');
+                    }
                     $avatarName = 'avatars/' . $user->id . '_' . time() . '.jpg';
-                    Storage::disk('public')->put($avatarName, $avatarContents);
+                    Storage::disk('public')->put($avatarName, $avatarResponse->body());
                     $user->profile_image = $avatarName;
                     $user->save();
                     $profileImageUrl = Storage::url($avatarName);

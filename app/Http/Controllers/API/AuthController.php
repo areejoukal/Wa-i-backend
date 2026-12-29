@@ -52,7 +52,7 @@ class AuthController extends Controller
         $imagePath = null;
         if ($request->hasFile('profile_image')) {
             $image = $request->file('profile_image');
-            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+            $imageName = time() . '_' . uniqid() . '.' . ($image->guessExtension() ?: 'jpg');
             
             $path = Storage::disk('public')->put('profile_images/' . $imageName, file_get_contents($image));
             
@@ -395,7 +395,7 @@ class AuthController extends Controller
             }
 
             $image = $request->file('profile_image');
-            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+            $imageName = time() . '_' . uniqid() . '.' . ($image->guessExtension() ?: 'jpg');
             
             // ✅ استخدام disk('public')
             $path = Storage::disk('public')->put('profile_images/' . $imageName, file_get_contents($image));
@@ -457,7 +457,7 @@ public function uploadProfileImage(Request $request)
         }
 
         $image = $request->file('profile_image');
-        $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+        $imageName = time() . '_' . uniqid() . '.' . ($image->guessExtension() ?: 'jpg');
         
         Storage::disk('public')->put('profile_images/' . $imageName, file_get_contents($image));
 
