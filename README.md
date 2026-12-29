@@ -4,8 +4,8 @@
 
 **The Laravel API behind Waei: tasks, mood, challenges, reminders, and an AI assistant that answers from the user's own data.**
 
-![Laravel](https://img.shields.io/badge/Laravel-10-FF2D20)
-![PHP](https://img.shields.io/badge/PHP-8.1%2B-777BB4)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20)
+![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4)
 ![MySQL](https://img.shields.io/badge/MySQL-database-4479A1)
 ![Sanctum](https://img.shields.io/badge/Auth-Sanctum-2C4A4A)
 ![Graduation project](https://img.shields.io/badge/Graduation%20project-99%25-2C4A4A)
@@ -53,7 +53,7 @@ clearly labelled local Arabic fallback (`source`, `ai_generated`, and
 
 | Layer | Choice |
 | --- | --- |
-| Framework | Laravel 10 (PHP 8.1+) |
+| Framework | Laravel 13 (PHP 8.3+) |
 | Database | MySQL |
 | Authentication | Laravel Sanctum tokens, Socialite for social login |
 | Scheduling | Laravel scheduler for reminder delivery |
@@ -103,10 +103,10 @@ Thirteen feature tests cover these behaviours.
 
 ## Known limits and roadmap
 
-- Laravel 10 is end-of-life; upgrading to a supported release and running
-  `composer audit` are required before a real public deployment
-- Tests and migrations must be executed against a real database at first
-  deployment
+- Upgraded to Laravel 13 on PHP 8.3 in December 2026; CI resolves
+  dependencies, runs `composer audit`, and passes the full test suite
+- Migrations must still be executed against the production database at
+  first deployment
 - Real email, push notifications, and cron need production configuration
 
 ## Author
