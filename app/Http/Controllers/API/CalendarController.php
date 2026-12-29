@@ -102,7 +102,7 @@ class CalendarController extends Controller
         try {
             $event = CalendarEvent::where('user_id', Auth::id())->findOrFail($id);
 
-            $request->validate([
+            $validated = $request->validate([
                 'title' => 'sometimes|string|max:255',
                 'description' => 'nullable|string',
                 'date' => 'sometimes|date',
@@ -115,7 +115,8 @@ class CalendarController extends Controller
             $oldDate = $event->date;
             $oldTime = $event->time;
 
-            $event->update($request->all());
+            // البيانات المتحقق منها فقط؛ لا يمكن تغيير user_id أو task_id
+            $event->update($validated);
 
             $changes = [];
             if ($request->has('title') && $request->title !== $oldTitle) {

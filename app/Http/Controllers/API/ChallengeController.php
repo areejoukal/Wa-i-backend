@@ -912,6 +912,14 @@ private function updateAchievement(int $userId, string $date)
                 ], 404);
             }
 
+            // لا يربط إلا مهمة يملكها المستخدم نفسه
+            if ($request->task_id && !Task::where('user_id', $user->id)->whereKey($request->task_id)->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'المهمة غير موجودة'
+                ], 404);
+            }
+
             $existing = UserChallenge::where('user_id', $user->id)
                 ->where('challenge_id', $challenge->id)
                 ->first();
@@ -973,7 +981,6 @@ private function updateAchievement(int $userId, string $date)
         try {
             $validator = Validator::make($request->all(), [
                 'challenge_id' => 'required|exists:challenges,id',
-                'user_id' => 'required|exists:users,id',
                 'scheduled_time' => 'nullable|string',
                 'task_id' => 'nullable|exists:tasks,id'
             ]);
@@ -985,7 +992,22 @@ private function updateAchievement(int $userId, string $date)
                 ], 422);
             }
 
-            $user = User::find($request->user_id);
+            // المستخدم من التوكن دائما؛ أي user_id من العميل يُتجاهل
+            $user = $this->getAuthenticatedUser();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'المستخدم غير مسجل دخول'
+                ], 401);
+            }
+
+            if ($request->task_id && !Task::where('user_id', $user->id)->whereKey($request->task_id)->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'المهمة غير موجودة'
+                ], 404);
+            }
             $challenge = Challenge::find($request->challenge_id);
 
             if (!$user || !$challenge) {
@@ -1054,7 +1076,9 @@ private function updateAchievement(int $userId, string $date)
     public function getUserChallenges($userId)
     {
         try {
-            $user = User::find($userId);
+            // نتجاهل معرف الرابط ونقرأ تحديات صاحب التوكن فقط
+            $userId = $this->getAuthenticatedUser()?->id;
+            $user = $userId ? User::find($userId) : null;
             
             if (!$user) {
                 return response()->json([
@@ -1210,7 +1234,9 @@ private function updateAchievement(int $userId, string $date)
     public function getUserProgress($userId)
     {
         try {
-            $user = User::find($userId);
+            // نتجاهل معرف الرابط ونقرأ تقدم صاحب التوكن فقط
+            $userId = $this->getAuthenticatedUser()?->id;
+            $user = $userId ? User::find($userId) : null;
             
             if (!$user) {
                 return response()->json([
@@ -1543,7 +1569,6 @@ public function complete($id, Request $request)
     {
         try {
             $validator = Validator::make($request->all(), [
-                'user_id' => 'required|exists:users,id',
                 'challenge_id' => 'required|exists:challenges,id',
                 'task_id' => 'required|exists:tasks,id'
             ]);
@@ -1555,7 +1580,24 @@ public function complete($id, Request $request)
                 ], 422);
             }
 
-            $userChallenge = UserChallenge::where('user_id', $request->user_id)
+            // المستخدم من التوكن دائما؛ أي user_id من العميل يُتجاهل
+            $user = $this->getAuthenticatedUser();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'المستخدم غير مسجل دخول'
+                ], 401);
+            }
+
+            if (!Task::where('user_id', $user->id)->whereKey($request->task_id)->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'المهمة غير موجودة'
+                ], 404);
+            }
+
+            $userChallenge = UserChallenge::where('user_id', $user->id)
                 ->where('challenge_id', $request->challenge_id)
                 ->first();
 
@@ -1570,7 +1612,7 @@ public function complete($id, Request $request)
             $userChallenge->save();
 
             Log::info("تم تحديث task_id للتحدي #{$request->challenge_id}", [
-                'user_id' => $request->user_id,
+                'user_id' => $user->id,
                 'task_id' => $request->task_id
             ]);
 

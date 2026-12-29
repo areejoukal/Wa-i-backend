@@ -22,9 +22,9 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
-        'profile_image',  
-        'role',           
-        'is_active'
+        'profile_image',
+        // role وis_active خارج fillable عمدا: قيمهما الافتراضية من قاعدة البيانات
+        // (user / true) ولا يعيّنان إلا صراحة من كود موثوق عبر forceFill.
         
     ];
 

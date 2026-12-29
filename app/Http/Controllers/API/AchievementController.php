@@ -193,13 +193,14 @@ class AchievementController extends Controller
         try {
             $achievement = Achievement::where('user_id', Auth::id())->findOrFail($id);
 
-            $request->validate([
+            $validated = $request->validate([
                 'percentage' => 'sometimes|integer|min:0|max:100',
                 'category' => 'sometimes|string|max:50',
                 'date' => 'sometimes|date',
             ]);
 
-            $achievement->update($request->all());
+            // البيانات المتحقق منها فقط؛ لا يمكن تغيير user_id
+            $achievement->update($validated);
 
             return response()->json([
                 'success' => true,

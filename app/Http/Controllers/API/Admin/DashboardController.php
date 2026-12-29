@@ -11,6 +11,23 @@ use App\Models\Mood;
 class DashboardController extends Controller
 {
     /**
+     * لوحة الإحصائيات للأدمن فقط؛ أي مستخدم عادي يأخذ 403.
+     */
+    public function __construct()
+    {
+        $this->middleware(function ($request, $next) {
+            if ($request->user()?->role !== 'admin') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'غير مصرح لك بالوصول إلى لوحة الإدارة'
+                ], 403);
+            }
+
+            return $next($request);
+        });
+    }
+
+    /**
      * Get main dashboard data with user, task, and mood counts
      * 
      * @return \Illuminate\Http\JsonResponse

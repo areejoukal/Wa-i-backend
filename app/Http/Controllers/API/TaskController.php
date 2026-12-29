@@ -125,11 +125,11 @@ class TaskController extends Controller
                 'date' => 'required|date',
                 'time' => 'nullable|string',
                 'note' => 'nullable|string|max:500',
-                'user_id' => 'nullable|exists:users,id',
                 'challenge_id' => 'nullable|exists:challenges,id'
             ]);
 
-            $userId = $request->user_id ?? Auth::id();
+            // المالك دائما المستخدم المصادق؛ أي user_id من العميل يُتجاهل
+            $userId = Auth::id();
             $time = $request->time;
             if ($time && strpos($time, ':') === false) {
                 $time = '09:00:00';
@@ -195,7 +195,7 @@ class TaskController extends Controller
         try {
             $task = Task::where('user_id', Auth::id())->findOrFail($id);
 
-            $request->validate([
+            $validated = $request->validate([
                 'title' => 'sometimes|string|max:255',
                 'category' => 'sometimes|string',
                 'date' => 'sometimes|date',
@@ -204,7 +204,8 @@ class TaskController extends Controller
                 'note' => 'nullable|string|max:500'
             ]);
 
-            $task->update($request->all());
+            // البيانات المتحقق منها فقط؛ لا يمكن تغيير user_id أو challenge_id
+            $task->update($validated);
 
             if ($request->has('is_completed')) {
                 $this->updateDailyAchievement(Auth::id());
@@ -472,6 +473,14 @@ class TaskController extends Controller
     public function getUserTasks($userId)
     {
         try {
+            // لا يقرأ مهام غيره إلا الأدمن
+            if ((int) $userId !== (int) Auth::id() && Auth::user()?->role !== 'admin') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'غير مصرح لك بعرض مهام مستخدم آخر'
+                ], 403);
+            }
+
             $user = User::find($userId);
             
             if (!$user) {
