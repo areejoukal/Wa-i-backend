@@ -17,8 +17,8 @@
 
 </div>
 
-> Waei was built by **Areej Oukal**, a Full Stack Developer, as her
-> graduation project at the Islamic University of Gaza, where it received
+> Waei was built by a team of four as their graduation project;
+> the backend was built entirely by **Areej Oukal**, a Full Stack Developer at the Islamic University of Gaza, where it received
 > a grade of **99%**. It is not publicly deployed yet; this code is the
 > reviewed and security-hardened graduation version.
 
