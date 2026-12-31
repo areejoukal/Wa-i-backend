@@ -15,13 +15,15 @@ class Reminder extends Model
         'calendar_event_id',
         'reminder_time',
         'sent_at',
-        'is_sent'
+        'is_sent',
+        'is_read'
     ];
 
     protected $casts = [
         'reminder_time' => 'datetime',
         'sent_at' => 'datetime',
-        'is_sent' => 'boolean'
+        'is_sent' => 'boolean',
+        'is_read' => 'boolean'
     ];
 
     public function user()

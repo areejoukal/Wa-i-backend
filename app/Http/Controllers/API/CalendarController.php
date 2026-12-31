@@ -39,11 +39,13 @@ class CalendarController extends Controller
                 'data' => $events
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب أحداث التقويم',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -81,11 +83,13 @@ class CalendarController extends Controller
                 'data' => $event
             ], 201);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في إنشاء الحدث',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -102,7 +106,7 @@ class CalendarController extends Controller
         try {
             $event = CalendarEvent::where('user_id', Auth::id())->findOrFail($id);
 
-            $request->validate([
+            $validated = $request->validate([
                 'title' => 'sometimes|string|max:255',
                 'description' => 'nullable|string',
                 'date' => 'sometimes|date',
@@ -115,7 +119,8 @@ class CalendarController extends Controller
             $oldDate = $event->date;
             $oldTime = $event->time;
 
-            $event->update($request->all());
+            // البيانات المتحقق منها فقط؛ لا يمكن تغيير user_id أو task_id
+            $event->update($validated);
 
             $changes = [];
             if ($request->has('title') && $request->title !== $oldTitle) {
@@ -154,11 +159,13 @@ class CalendarController extends Controller
                 'data' => $event
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تحديث الحدث',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -210,11 +217,13 @@ class CalendarController extends Controller
                 ]
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في حذف الحدث',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -238,11 +247,13 @@ class CalendarController extends Controller
                 'data' => $events
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب أحداث اليوم',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -276,11 +287,13 @@ class CalendarController extends Controller
                 ]
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب أحداث الشهر',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -304,11 +317,13 @@ class CalendarController extends Controller
                 'data' => $event
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تحديث حالة الحدث',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -371,7 +386,7 @@ class CalendarController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في ضبط التذكير',
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }

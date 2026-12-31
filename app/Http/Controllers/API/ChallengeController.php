@@ -92,10 +92,12 @@ class ChallengeController extends Controller
                 'data' => $result
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -160,17 +162,19 @@ class ChallengeController extends Controller
                 ]
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('خطأ في حذف التحدي نهائياً:', [
-                'message' => $e->getMessage(),
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'file' => $e->getFile(),
                 'line' => $e->getLine()
             ]);
             
             return response()->json([
                 'success' => false,
-                'message' => 'فشل في حذف التحدي: ' . $e->getMessage()
+                'message' => 'فشل في حذف التحدي: '
             ], 500);
         }
     }
@@ -211,10 +215,12 @@ class ChallengeController extends Controller
                 'data' => $progress
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -342,17 +348,19 @@ class ChallengeController extends Controller
                 ]
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('خطأ في إضافة التحدي:', [
-                'message' => $e->getMessage(),
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'file' => $e->getFile(),
                 'line' => $e->getLine()
             ]);
             
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -423,10 +431,12 @@ class ChallengeController extends Controller
                 ]
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('خطأ في إزالة التحدي:', [
-                'message' => $e->getMessage(),
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'challenge_id' => $challengeId
@@ -434,7 +444,7 @@ class ChallengeController extends Controller
             
             return response()->json([
                 'success' => false,
-                'message' => 'فشل في إزالة التحدي: ' . $e->getMessage()
+                'message' => 'فشل في إزالة التحدي: '
             ], 500);
         }
     }
@@ -528,8 +538,10 @@ class ChallengeController extends Controller
                     ],
                     'is_read' => false,
                 ]);
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                throw $e;
             } catch (\Exception $e) {
-                Log::warning('فشل في إنشاء إشعار الإكمال:', ['error' => $e->getMessage()]);
+                Log::warning('فشل في إنشاء إشعار الإكمال:', ['error' => 'حدث خطأ داخلي، حاول مرة أخرى']);
             }
             
             return response()->json([
@@ -542,16 +554,18 @@ class ChallengeController extends Controller
                 ]
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('خطأ في إكمال اليوم:', [
-                'message' => $e->getMessage(),
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'file' => $e->getFile(),
                 'line' => $e->getLine()
             ]);
             
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -646,15 +660,19 @@ public function uncomplete(Request $request)
             } else {
                 Log::warning('لم يتم العثور على مهمة مرتبطة');
             }
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
-            Log::warning('فشل في تحديث المهمة:', ['error' => $e->getMessage()]);
+            Log::warning('فشل في تحديث المهمة:', ['error' => 'حدث خطأ داخلي، حاول مرة أخرى']);
         }
 
         try {
             $this->updateAchievement($user->id, $date);
             Log::info('تم تحديث الإنجاز');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
-            Log::warning('فشل في تحديث الإنجاز:', ['error' => $e->getMessage()]);
+            Log::warning('فشل في تحديث الإنجاز:', ['error' => 'حدث خطأ داخلي، حاول مرة أخرى']);
         }
 
         Log::info('=== انتهت عملية إلغاء الإكمال بنجاح ===');
@@ -670,9 +688,11 @@ public function uncomplete(Request $request)
             ]
         ]);
 
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
         Log::error('خطأ في إلغاء الإكمال:', [
-            'message' => $e->getMessage(),
+            'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
             'file' => $e->getFile(),
             'line' => $e->getLine(),
             'trace' => $e->getTraceAsString()
@@ -680,7 +700,7 @@ public function uncomplete(Request $request)
 
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage()
+            'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
         ], 500);
     }
 }
@@ -769,16 +789,18 @@ public function updateCompletedDays(Request $request, $id)
             ]
         ]);
         
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
         Log::error('خطأ في تحديث completed_days:', [
-            'message' => $e->getMessage(),
+            'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
             'file' => $e->getFile(),
             'line' => $e->getLine()
         ]);
         
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage()
+            'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
         ], 500);
     }
 }
@@ -828,10 +850,12 @@ public function updateCompletedDays(Request $request, $id)
                 'message' => 'تم إنشاء التحدي بنجاح'
             ], 201);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ في إنشاء التحدي: ' . $e->getMessage()
+                'message' => 'حدث خطأ في إنشاء التحدي: '
             ], 500);
         }
     }
@@ -912,6 +936,14 @@ private function updateAchievement(int $userId, string $date)
                 ], 404);
             }
 
+            // لا يربط إلا مهمة يملكها المستخدم نفسه
+            if ($request->task_id && !Task::where('user_id', $user->id)->whereKey($request->task_id)->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'المهمة غير موجودة'
+                ], 404);
+            }
+
             $existing = UserChallenge::where('user_id', $user->id)
                 ->where('challenge_id', $challenge->id)
                 ->first();
@@ -948,16 +980,18 @@ private function updateAchievement(int $userId, string $date)
                 'message' => 'تم إضافة التحدي إلى مكتبتك'
             ], 201);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('خطأ في إضافة التحدي للمكتبة:', [
-                'message' => $e->getMessage(),
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'file' => $e->getFile(),
                 'line' => $e->getLine()
             ]);
             
             return response()->json([
                 'success' => false,
-                'message' => 'فشل في إضافة التحدي: ' . $e->getMessage()
+                'message' => 'فشل في إضافة التحدي: '
             ], 500);
         }
     }
@@ -973,7 +1007,6 @@ private function updateAchievement(int $userId, string $date)
         try {
             $validator = Validator::make($request->all(), [
                 'challenge_id' => 'required|exists:challenges,id',
-                'user_id' => 'required|exists:users,id',
                 'scheduled_time' => 'nullable|string',
                 'task_id' => 'nullable|exists:tasks,id'
             ]);
@@ -985,7 +1018,22 @@ private function updateAchievement(int $userId, string $date)
                 ], 422);
             }
 
-            $user = User::find($request->user_id);
+            // المستخدم من التوكن دائما؛ أي user_id من العميل يُتجاهل
+            $user = $this->getAuthenticatedUser();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'المستخدم غير مسجل دخول'
+                ], 401);
+            }
+
+            if ($request->task_id && !Task::where('user_id', $user->id)->whereKey($request->task_id)->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'المهمة غير موجودة'
+                ], 404);
+            }
             $challenge = Challenge::find($request->challenge_id);
 
             if (!$user || !$challenge) {
@@ -1031,16 +1079,18 @@ private function updateAchievement(int $userId, string $date)
                 'data' => $userChallenge
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('خطأ في إضافة التحدي للمستخدم:', [
-                'message' => $e->getMessage(),
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'file' => $e->getFile(),
                 'line' => $e->getLine()
             ]);
             
             return response()->json([
                 'success' => false,
-                'message' => 'فشل في إضافة التحدي: ' . $e->getMessage()
+                'message' => 'فشل في إضافة التحدي: '
             ], 500);
         }
     }
@@ -1054,7 +1104,9 @@ private function updateAchievement(int $userId, string $date)
     public function getUserChallenges($userId)
     {
         try {
-            $user = User::find($userId);
+            // نتجاهل معرف الرابط ونقرأ تحديات صاحب التوكن فقط
+            $userId = $this->getAuthenticatedUser()?->id;
+            $user = $userId ? User::find($userId) : null;
             
             if (!$user) {
                 return response()->json([
@@ -1092,9 +1144,11 @@ private function updateAchievement(int $userId, string $date)
                 'data' => $data
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('خطأ في جلب تحديات المستخدم:', [
-                'message' => $e->getMessage(),
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'userId' => $userId
@@ -1102,7 +1156,7 @@ private function updateAchievement(int $userId, string $date)
             
             return response()->json([
                 'success' => false,
-                'message' => 'فشل في جلب تحديات المستخدم: ' . $e->getMessage()
+                'message' => 'فشل في جلب تحديات المستخدم: '
             ], 500);
         }
     }
@@ -1183,11 +1237,13 @@ private function updateAchievement(int $userId, string $date)
                 ]
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             
             Log::error('خطأ في إزالة التحدي:', [
-                'message' => $e->getMessage(),
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'user_id' => $user->id ?? null,
@@ -1196,7 +1252,7 @@ private function updateAchievement(int $userId, string $date)
             
             return response()->json([
                 'success' => false,
-                'message' => 'فشل في إزالة التحدي: ' . $e->getMessage()
+                'message' => 'فشل في إزالة التحدي: '
             ], 500);
         }
     }
@@ -1210,7 +1266,9 @@ private function updateAchievement(int $userId, string $date)
     public function getUserProgress($userId)
     {
         try {
-            $user = User::find($userId);
+            // نتجاهل معرف الرابط ونقرأ تقدم صاحب التوكن فقط
+            $userId = $this->getAuthenticatedUser()?->id;
+            $user = $userId ? User::find($userId) : null;
             
             if (!$user) {
                 return response()->json([
@@ -1239,10 +1297,12 @@ private function updateAchievement(int $userId, string $date)
                 'data' => $progress
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'فشل في جلب تقدم المستخدم: ' . $e->getMessage()
+                'message' => 'فشل في جلب تقدم المستخدم: '
             ], 500);
         }
     }
@@ -1387,9 +1447,11 @@ public function updateReminder(Request $request, $id)
             'message' => 'تم تحديث وقت التذكير بنجاح ⏰'
         ]);
         
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
         Log::error('❌ خطأ في تحديث التذكير:', [
-            'message' => $e->getMessage(),
+            'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
             'file' => $e->getFile(),
             'line' => $e->getLine(),
             'request' => $request->all()
@@ -1397,7 +1459,7 @@ public function updateReminder(Request $request, $id)
         
         return response()->json([
             'success' => false,
-            'message' => 'حدث خطأ في تحديث التذكير: ' . $e->getMessage()
+            'message' => 'حدث خطأ في تحديث التذكير: '
         ], 500);
     }
 }
@@ -1443,10 +1505,12 @@ public function complete($id, Request $request)
             ]
         ]);
         
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage()
+            'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
         ], 500);
     }
 }
@@ -1517,10 +1581,12 @@ public function complete($id, Request $request)
                 ]
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('خطأ في حذف التحدي نهائياً:', [
-                'message' => $e->getMessage(),
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'challenge_id' => $id
@@ -1528,7 +1594,7 @@ public function complete($id, Request $request)
             
             return response()->json([
                 'success' => false,
-                'message' => 'فشل في حذف التحدي: ' . $e->getMessage()
+                'message' => 'فشل في حذف التحدي: '
             ], 500);
         }
     }
@@ -1543,7 +1609,6 @@ public function complete($id, Request $request)
     {
         try {
             $validator = Validator::make($request->all(), [
-                'user_id' => 'required|exists:users,id',
                 'challenge_id' => 'required|exists:challenges,id',
                 'task_id' => 'required|exists:tasks,id'
             ]);
@@ -1555,7 +1620,24 @@ public function complete($id, Request $request)
                 ], 422);
             }
 
-            $userChallenge = UserChallenge::where('user_id', $request->user_id)
+            // المستخدم من التوكن دائما؛ أي user_id من العميل يُتجاهل
+            $user = $this->getAuthenticatedUser();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'المستخدم غير مسجل دخول'
+                ], 401);
+            }
+
+            if (!Task::where('user_id', $user->id)->whereKey($request->task_id)->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'المهمة غير موجودة'
+                ], 404);
+            }
+
+            $userChallenge = UserChallenge::where('user_id', $user->id)
                 ->where('challenge_id', $request->challenge_id)
                 ->first();
 
@@ -1570,7 +1652,7 @@ public function complete($id, Request $request)
             $userChallenge->save();
 
             Log::info("تم تحديث task_id للتحدي #{$request->challenge_id}", [
-                'user_id' => $request->user_id,
+                'user_id' => $user->id,
                 'task_id' => $request->task_id
             ]);
 
@@ -1580,16 +1662,18 @@ public function complete($id, Request $request)
                 'data' => $userChallenge
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('خطأ في تحديث task_id:', [
-                'message' => $e->getMessage(),
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
                 'file' => $e->getFile(),
                 'line' => $e->getLine()
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'فشل في تحديث task_id: ' . $e->getMessage()
+                'message' => 'فشل في تحديث task_id: '
             ], 500);
         }
     }
@@ -1702,10 +1786,12 @@ public function complete($id, Request $request)
                 'total_tasks' => $totalTasks
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::warning('فشل في تحديث الإنجاز اليومي:', [
                 'user_id' => $userId,
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ]);
         }
     }
@@ -1842,17 +1928,19 @@ public function complete($id, Request $request)
             ]
         ]);
         
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
         DB::rollBack();
         Log::error('خطأ في إضافة التحدي:', [
-            'message' => $e->getMessage(),
+            'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
             'file' => $e->getFile(),
             'line' => $e->getLine()
         ]);
         
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage()
+            'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
         ], 500);
     }
 }
@@ -1989,10 +2077,12 @@ public function removeChallengeForDate(Request $request)
             ]
         ]);
         
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
         DB::rollBack();
         Log::error('خطأ في حذف التحدي:', [
-            'message' => $e->getMessage(),
+            'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
             'file' => $e->getFile(),
             'line' => $e->getLine()
         ]);
@@ -2003,7 +2093,7 @@ public function removeChallengeForDate(Request $request)
             'data' => [
                 'challenge_id' => $request->challenge_id,
                 'date' => $request->date,
-                'error' => $e->getMessage()
+                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ]
         ]);
     }
@@ -2042,10 +2132,12 @@ public function removeChallengeForDate(Request $request)
                 'exists' => $exists
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
             ], 500);
         }
     }
@@ -2099,9 +2191,11 @@ public function removeChallengeForDate(Request $request)
             'count' => $formattedDates->count()
         ]);
         
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
         Log::error('خطأ في جلب التواريخ:', [
-            'message' => $e->getMessage(),
+            'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
             'file' => $e->getFile(),
             'line' => $e->getLine(),
             'challengeId' => $challengeId
@@ -2109,7 +2203,7 @@ public function removeChallengeForDate(Request $request)
         
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage()
+            'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
         ], 500);
     }
 }
