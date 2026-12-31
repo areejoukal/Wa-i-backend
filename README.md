@@ -22,6 +22,14 @@
 > a grade of **99%**. It is not publicly deployed yet; this code is the
 > reviewed and security-hardened graduation version.
 
+## Authorship
+
+The backend of Waei was designed and developed **entirely by Areej Oukal
+alone**, as her part of the four-person graduation team. That includes the
+database design, the REST API, authentication and authorization, the AI
+features, notifications and reminders, and the security hardening and
+Laravel 13 upgrade documented below.
+
 ## The problem
 
 Phones pull attention away from real goals. People lose track of their
