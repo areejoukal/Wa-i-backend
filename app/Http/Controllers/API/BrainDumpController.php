@@ -38,13 +38,11 @@ class BrainDumpController extends Controller
                 ]
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب صندوق الإفراغ العقلي',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -73,13 +71,11 @@ class BrainDumpController extends Controller
                 ]
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب الإدخالات النشطة',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -109,13 +105,11 @@ class BrainDumpController extends Controller
                 'data' => $entry
             ], 201);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في إضافة الإدخال',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -137,13 +131,11 @@ class BrainDumpController extends Controller
                 'message' => 'تم حذف الإدخال بنجاح'
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في حذف الإدخال',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -167,13 +159,11 @@ class BrainDumpController extends Controller
                 'data' => $entry
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تفريغ الإدخال',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -197,13 +187,11 @@ class BrainDumpController extends Controller
                 'data' => $entry
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في استعادة الإدخال',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }

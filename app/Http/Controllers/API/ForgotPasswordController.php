@@ -19,7 +19,7 @@ class ForgotPasswordController extends Controller
     public function sendResetLink(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email'
+            'email' => 'required|email|exists:users,email'
         ]);
 
         if ($validator->fails()) {
@@ -31,25 +31,12 @@ class ForgotPasswordController extends Controller
 
         $email = $request->email;
 
-        // استجابة موحدة دائما حتى لا يكشف المسار وجود البريد من عدمه،
-        // ولا يرجع رابط إعادة التعيين في الاستجابة في أي حالة.
-        $uniformResponse = response()->json([
-            'success' => true,
-            'message' => 'إذا كان البريد مسجلا لدينا، فسيصلك رابط إعادة تعيين كلمة المرور'
-        ]);
-
-        $user = User::where('email', $email)->first();
-
-        if (!$user) {
-            return $uniformResponse;
-        }
-
         $token = Str::random(60);
 
         DB::table('password_reset_tokens')->updateOrInsert(
             ['email' => $email],
             [
-                'token' => hash('sha256', $token),
+                'token' => $token,
                 'created_at' => Carbon::now()
             ]
         );
@@ -98,16 +85,19 @@ class ForgotPasswordController extends Controller
                         ");
             });
             
-            return $uniformResponse;
-
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
+            return response()->json([
+                'success' => true,
+                'message' => 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني'
+            ]);
+            
         } catch (\Exception $e) {
-            // يسجل فشل البريد داخليا فقط، وتبقى الاستجابة موحدة
-            // دون أي رابط أو تفاصيل.
-            \Illuminate\Support\Facades\Log::error('Password reset mail error: ' . $e->getMessage());
-
-            return $uniformResponse;
+            \Illuminate\Support\Facades\Log::error('Mail error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ في إرسال البريد الإلكتروني: ' . $e->getMessage(),
+                'reset_link' => $resetLink
+            ], 500);
         }
     }
 
@@ -115,8 +105,8 @@ class ForgotPasswordController extends Controller
     public function resetPassword(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
-            'password' => 'required|string|min:8|confirmed',
+            'email' => 'required|email|exists:users,email',
+            'password' => 'required|string|min:6|confirmed',
             'token' => 'required|string'
         ]);
 
@@ -129,9 +119,10 @@ class ForgotPasswordController extends Controller
 
         $resetRecord = DB::table('password_reset_tokens')
             ->where('email', $request->email)
+            ->where('token', $request->token)
             ->first();
 
-        if (!$resetRecord || !hash_equals($resetRecord->token, hash('sha256', $request->token))) {
+        if (!$resetRecord) {
             return response()->json([
                 'success' => false,
                 'message' => 'الرابط غير صالح'
@@ -147,22 +138,12 @@ class ForgotPasswordController extends Controller
         }
 
         $user = User::where('email', $request->email)->first();
-
-        if (!$user) {
-            return response()->json([
-                'success' => false,
-                'message' => 'الرابط غير صالح'
-            ], 400);
-        }
-
         $user->password = Hash::make($request->password);
         $user->save();
 
         DB::table('password_reset_tokens')->where('email', $request->email)->delete();
 
-        // إلغاء كل الجلسات بعد إعادة التعيين
         $user->tokens()->delete();
-        app(\App\Services\RememberTokenService::class)->revoke($user);
 
         return response()->json([
             'success' => true,

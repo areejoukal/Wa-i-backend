@@ -1,0 +1,17 @@
+{
+    "intelephense.diagnostics.undefinedMethods": false,
+    "intelephense.diagnostics.undefinedTypes": false,
+    "intelephense.diagnostics.undefinedFunctions": false,
+    "intelephense.diagnostics.undefinedConstants": false,
+    "intelephense.diagnostics.undefinedClassConstants": false,
+    "intelephense.diagnostics.undefinedProperties": false,
+    "intelephense.diagnostics.unusedUse": false,
+    "intelephense.diagnostics.undefinedMethodCalls": false,
+    "intelephense.files.maxSize": 5000000,
+    "intelephense.files.exclude": [
+        "**/.git/**",
+        "**/.vscode/**",
+        "**/node_modules/**",
+        "**/vendor/**"
+    ]
+}

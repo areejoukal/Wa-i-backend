@@ -33,9 +33,19 @@ class SocialLoginController extends Controller
             ], 400);
         }
         
-        /** @var \Laravel\Socialite\Two\GoogleProvider|\Laravel\Socialite\Two\FacebookProvider|\Laravel\Socialite\Two\LinkedInProvider $socialite */
-        $socialite = Socialite::driver($provider);
-        $redirectUrl = $socialite->stateless()->redirect()->getTargetUrl();
+        // ✅ استخدم الرابط مباشرة
+        $clientId = '229790072746-qu1g4me9f62dgu4u7bcielibtpvrvbjd.apps.googleusercontent.com';
+        $redirectUri = 'http://localhost:8000/api/auth/google/callback';
+        $scope = 'openid profile email';
+        
+        $redirectUrl = "https://accounts.google.com/o/oauth2/auth?" . http_build_query([
+            'client_id' => $clientId,
+            'redirect_uri' => $redirectUri,
+            'response_type' => 'code',
+            'scope' => $scope,
+            'access_type' => 'offline',
+            'prompt' => 'consent',
+        ]);
 
         return response()->json([
             'success' => true,
@@ -52,15 +62,17 @@ class SocialLoginController extends Controller
      */
     public function handleProviderCallback(string $provider)
     {
-        $frontendUrl = rtrim(config('app.frontend_url', 'http://localhost:8000'), '/');
-        $frontendOrigin = parse_url($frontendUrl, PHP_URL_SCHEME) . '://' . parse_url($frontendUrl, PHP_URL_HOST)
-            . (parse_url($frontendUrl, PHP_URL_PORT) ? ':' . parse_url($frontendUrl, PHP_URL_PORT) : '');
-
         try {
             /** @var \Laravel\Socialite\Two\GoogleProvider|\Laravel\Socialite\Two\FacebookProvider|\Laravel\Socialite\Two\LinkedInProvider $socialite */
             $socialite = Socialite::driver($provider);
+            
+            // ✅ استخدم الرابط مباشرة هنا أيضاً
+            $redirectUri = 'http://localhost:8000/api/auth/google/callback';
+            
             /** @var \Laravel\Socialite\Contracts\User $socialUser */
-            $socialUser = $socialite->stateless()->user();
+            $socialUser = $socialite->stateless()
+                ->with(['redirect_uri' => $redirectUri])
+                ->user();
 
             $user = User::where('email', $socialUser->getEmail())
                         ->orWhere(function($query) use ($provider, $socialUser) {
@@ -70,7 +82,6 @@ class SocialLoginController extends Controller
                         ->first();
             
             if ($user) {
-
                 if (!$user->provider_id) {
                     $user->provider_id = $socialUser->getId();
                     $user->provider_name = $provider;
@@ -107,24 +118,13 @@ class SocialLoginController extends Controller
             $profileImageUrl = null;
             if ($socialUser->getAvatar()) {
                 try {
-                    // SSRF guard: https only, image content, size cap, timeout
-                    $avatarUrl = $socialUser->getAvatar();
-                    if (!str_starts_with($avatarUrl, 'https://')) {
-                        throw new \RuntimeException('avatar url not https');
-                    }
-                    $avatarResponse = \Illuminate\Support\Facades\Http::timeout(10)->get($avatarUrl);
-                    $contentType = $avatarResponse->header('Content-Type', '');
-                    if (!$avatarResponse->ok() || !str_starts_with($contentType, 'image/') || strlen($avatarResponse->body()) > 2 * 1024 * 1024) {
-                        throw new \RuntimeException('avatar response rejected');
-                    }
+                    $avatarContents = file_get_contents($socialUser->getAvatar());
                     $avatarName = 'avatars/' . $user->id . '_' . time() . '.jpg';
-                    Storage::disk('public')->put($avatarName, $avatarResponse->body());
+                    Storage::disk('public')->put($avatarName, $avatarContents);
                     $user->profile_image = $avatarName;
                     $user->save();
                     $profileImageUrl = Storage::url($avatarName);
                     Log::info('تم تحميل صورة المستخدم: ' . $profileImageUrl);
-                } catch (\Illuminate\Validation\ValidationException $e) {
-                    throw $e;
                 } catch (\Exception $e) {
                     Log::error('فشل تحميل الصورة: ' . $e->getMessage());
                     $profileImageUrl = $socialUser->getAvatar();
@@ -188,11 +188,11 @@ class SocialLoginController extends Controller
                             type: 'social-login-success',
                             token: userToken,
                             user: userData
-                        }, '{$frontendOrigin}');
+                        }, '*');
                         window.close();
                     } else {
                         // ✅ إذا لم تكن هناك نافذة أصلية، التوجيه مباشرة
-                    window.location.href = '{$frontendUrl}/Login.html?error=social_login';
+                    window.location.href = '".env('APP_URL')."/Dashboard.html?token=' + userToken + '&user=' + encodeURIComponent(JSON.stringify(userData));
                     }
                 </script>
             </body>
@@ -200,8 +200,6 @@ class SocialLoginController extends Controller
             ";
             exit;
             
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('خطأ في تسجيل الدخول الاجتماعي: ' . $e->getMessage());
             Log::error('Stack trace: ' . $e->getTraceAsString());
@@ -223,13 +221,14 @@ class SocialLoginController extends Controller
             <body>
                 <h1 class='error'>حدث خطأ</h1>
                 <p class='detail'>خطأ في تسجيل الدخول عبر {$provider}</p>
+                <p class='detail' style='font-size: 12px; opacity: 0.7;'>" . htmlspecialchars($e->getMessage()) . "</p>
                 <button onclick='window.close()'>إغلاق</button>
                 <script>
                     if (window.opener) {
                         window.opener.postMessage({
                             type: 'social-login-error',
                             error: 'حدث خطأ في تسجيل الدخول عبر {$provider}'
-                        }, '{$frontendOrigin}');
+                        }, '*');
                     }
                 </script>
             </body>

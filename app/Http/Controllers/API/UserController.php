@@ -35,13 +35,11 @@ class UserController extends Controller
                 'success' => true,
                 'data' => $user
             ]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('خطأ في جلب بيانات المستخدم: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -90,7 +88,7 @@ class UserController extends Controller
             Log::error('خطأ في تحديث الملف الشخصي: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -157,7 +155,7 @@ class UserController extends Controller
             Log::error('خطأ في رفع الصورة: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -202,13 +200,11 @@ class UserController extends Controller
                 'message' => 'لا توجد صورة شخصية للحذف'
             ], 404);
             
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('خطأ في حذف الصورة: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'message' => $e->getMessage()
             ], 500);
         }
     }

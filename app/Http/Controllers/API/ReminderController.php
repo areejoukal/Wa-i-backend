@@ -27,8 +27,6 @@ class ReminderController extends Controller
                 'data' => $reminders
             ]);
             
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('Error fetching reminders: ' . $e->getMessage());
             return response()->json([
@@ -57,8 +55,6 @@ class ReminderController extends Controller
                 'data' => $reminders
             ]);
             
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('Error fetching pending reminders: ' . $e->getMessage());
             return response()->json([
@@ -97,8 +93,6 @@ class ReminderController extends Controller
                 'data' => $reminder
             ]);
             
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('Error marking reminder as sent: ' . $e->getMessage());
             return response()->json([
@@ -135,8 +129,6 @@ class ReminderController extends Controller
                 'message' => 'تم تحديد التذكير كمقروء'
             ]);
             
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('Error marking reminder as read: ' . $e->getMessage());
             return response()->json([
@@ -172,8 +164,6 @@ class ReminderController extends Controller
                 'message' => 'تم حذف التذكير'
             ]);
             
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('Error deleting reminder: ' . $e->getMessage());
             return response()->json([

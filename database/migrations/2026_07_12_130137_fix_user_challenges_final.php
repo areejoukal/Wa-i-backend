@@ -13,7 +13,7 @@ return new class extends Migration
     public function up(): void
     {
 
-        if (DB::getDriverName() === 'mysql') { DB::statement('SET FOREIGN_KEY_CHECKS=0'); }
+        DB::statement('SET FOREIGN_KEY_CHECKS=0');
 
         $foreignKeys = $this->getForeignKeys('user_challenges');
 
@@ -58,7 +58,7 @@ return new class extends Migration
             }
         });
 
-        if (DB::getDriverName() === 'mysql') { DB::statement('SET FOREIGN_KEY_CHECKS=1'); }
+        DB::statement('SET FOREIGN_KEY_CHECKS=1');
     }
 
     /**
@@ -66,7 +66,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        if (DB::getDriverName() === 'mysql') { DB::statement('SET FOREIGN_KEY_CHECKS=0'); }
+        DB::statement('SET FOREIGN_KEY_CHECKS=0');
 
         $foreignKeys = $this->getForeignKeys('user_challenges');
 
@@ -110,7 +110,7 @@ return new class extends Migration
             }
         });
 
-        if (DB::getDriverName() === 'mysql') { DB::statement('SET FOREIGN_KEY_CHECKS=1'); }
+        DB::statement('SET FOREIGN_KEY_CHECKS=1');
     }
 
     /**

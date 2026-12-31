@@ -61,18 +61,16 @@ class MoodController extends Controller
                 'data' => $mood
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('خطأ في تسجيل المزاج:', [
-                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
+                'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
 
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تسجيل الحالة المزاجية',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -206,18 +204,16 @@ class MoodController extends Controller
                 ]
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('❌ خطأ في جلب المزاج:', [
-                'message' => 'حدث خطأ داخلي، حاول مرة أخرى',
+                'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
             
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب بيانات المزاج',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -264,13 +260,11 @@ class MoodController extends Controller
                 ]);
             }
             
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب المزاج',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -345,13 +339,11 @@ class MoodController extends Controller
                 'data' => $analytics
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب تحليل المزاج',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }

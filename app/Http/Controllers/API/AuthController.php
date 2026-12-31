@@ -16,7 +16,6 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 
 use Illuminate\Support\Facades\DB;
-use App\Services\RememberTokenService;
 
 
 
@@ -52,7 +51,7 @@ class AuthController extends Controller
         $imagePath = null;
         if ($request->hasFile('profile_image')) {
             $image = $request->file('profile_image');
-            $imageName = time() . '_' . uniqid() . '.' . ($image->guessExtension() ?: 'jpg');
+            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
             
             $path = Storage::disk('public')->put('profile_images/' . $imageName, file_get_contents($image));
             
@@ -74,23 +73,21 @@ class AuthController extends Controller
 
         $this->sendVerificationEmail($user);
 
-        // لا يصدر أي توكن قبل تفعيل البريد؛ يبقى الحقل موجودا
-        // بقيمة null حفاظا على شكل الاستجابة الذي يعرفه الفرونت.
+        $token = $user->createToken('auth_token')->plainTextToken;
+
         return response()->json([
             'success' => true,
             'message' => 'تم التسجيل بنجاح، يرجى تفعيل بريدك الإلكتروني',
-            'token' => null,
+            'token' => $token,
             'user' => $user
         ], 201);
 
-    } catch (\Illuminate\Validation\ValidationException $e) {
-        throw $e;
     } catch (\Exception $e) {
         Log::error('خطأ في التسجيل: ' . $e->getMessage());
         return response()->json([
             'success' => false,
             'message' => 'حدث خطأ في التسجيل',
-            'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+            'error' => $e->getMessage()
         ], 500);
     }
 }
@@ -121,12 +118,10 @@ class AuthController extends Controller
                 'exists' => $exists
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'exists' => false,
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -158,14 +153,12 @@ class AuthController extends Controller
             }
 
             $user = User::where('email', $request->email)->first();
-
-            // رسالة موحدة للبريد غير المسجل وكلمة المرور الخاطئة
-            // حتى لا يكشف المسار وجود الحساب.
-            if (!$user || !Hash::check($request->password, $user->password)) {
+            
+            if (!$user) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'بيانات الدخول غير صحيحة'
-                ], 401);
+                    'message' => 'البريد الإلكتروني غير مسجل'
+                ], 404);
             }
 
             if (!$user->hasVerifiedEmail()) {
@@ -176,6 +169,15 @@ class AuthController extends Controller
                 ], 403);
             }
 
+            if (!Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'كلمة المرور غير صحيحة'
+                ], 401);
+            }
+
+            $user = Auth::user();
+            
             if (!$user->is_active) {
                 return response()->json([
                     'success' => false,
@@ -183,14 +185,13 @@ class AuthController extends Controller
                 ], 403);
             }
 
-            Auth::login($user);
-
             $token = $user->createToken('auth_token')->plainTextToken;
 
             if ($request->boolean('remember_me')) {
-                // يحفظ hash التوكن فقط مع انتهاء 30 يوما،
-                // ويرجع النص الصريح للعميل مرة واحدة.
-                $rememberToken = app(RememberTokenService::class)->issue($user);
+                $rememberToken = \Illuminate\Support\Str::random(60);
+                
+                $user->remember_token = $rememberToken;
+                $user->save();
                 
                 return response()->json([
                     'success' => true,
@@ -201,7 +202,8 @@ class AuthController extends Controller
                 ]);
             }
 
-            app(RememberTokenService::class)->revoke($user);
+            $user->remember_token = null;
+            $user->save();
 
             return response()->json([
                 'success' => true,
@@ -210,14 +212,12 @@ class AuthController extends Controller
                 'user' => $user
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('Login Error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تسجيل الدخول',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -246,20 +246,16 @@ class AuthController extends Controller
                 ], 422);
             }
 
-            $rememberTokens = app(RememberTokenService::class);
-            $consumed = $rememberTokens->consume($request->remember_token);
+            $user = User::where('remember_token', $request->remember_token)->first();
 
-            if (!$consumed) {
+            if (!$user) {
                 return response()->json([
                     'success' => false,
                     'message' => 'جلسة غير صالحة، يرجى تسجيل الدخول مرة أخرى'
                 ], 401);
             }
 
-            [$user, $newRememberToken] = $consumed;
-
             if (!$user->is_active) {
-                $rememberTokens->revoke($user);
                 return response()->json([
                     'success' => false,
                     'message' => 'الحساب غير نشط'
@@ -274,18 +270,15 @@ class AuthController extends Controller
                 'success' => true,
                 'message' => 'تم تسجيل الدخول التلقائي بنجاح',
                 'token' => $token,
-                'remember_token' => $newRememberToken,
                 'user' => $user
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('Auto Login Error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تسجيل الدخول التلقائي',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -299,25 +292,18 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         try {
-            $user = $request->user();
-            $currentToken = $user->currentAccessToken();
-            if ($currentToken && method_exists($currentToken, 'delete')) {
-                $currentToken->delete();
-            }
-            app(RememberTokenService::class)->revoke($user);
+            $request->user()->currentAccessToken()->delete();
 
             return response()->json([
                 'success' => true,
                 'message' => 'تم تسجيل الخروج بنجاح'
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تسجيل الخروج',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -347,13 +333,11 @@ class AuthController extends Controller
                 'data' => $userData
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب بيانات المستخدم',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -395,7 +379,7 @@ class AuthController extends Controller
             }
 
             $image = $request->file('profile_image');
-            $imageName = time() . '_' . uniqid() . '.' . ($image->guessExtension() ?: 'jpg');
+            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
             
             // ✅ استخدام disk('public')
             $path = Storage::disk('public')->put('profile_images/' . $imageName, file_get_contents($image));
@@ -423,14 +407,12 @@ class AuthController extends Controller
             'data' => $userData
         ]);
 
-    } catch (\Illuminate\Validation\ValidationException $e) {
-        throw $e;
     } catch (\Exception $e) {
         Log::error('Update Profile Error: ' . $e->getMessage());
         return response()->json([
             'success' => false,
             'message' => 'حدث خطأ في تحديث الملف الشخصي',
-            'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+            'error' => $e->getMessage()
         ], 500);
     }
 }
@@ -457,7 +439,7 @@ public function uploadProfileImage(Request $request)
         }
 
         $image = $request->file('profile_image');
-        $imageName = time() . '_' . uniqid() . '.' . ($image->guessExtension() ?: 'jpg');
+        $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
         
         Storage::disk('public')->put('profile_images/' . $imageName, file_get_contents($image));
 
@@ -473,14 +455,12 @@ public function uploadProfileImage(Request $request)
             ]
         ]);
 
-    } catch (\Illuminate\Validation\ValidationException $e) {
-        throw $e;
     } catch (\Exception $e) {
         Log::error('Upload Profile Image Error: ' . $e->getMessage());
         return response()->json([
             'success' => false,
             'message' => 'حدث خطأ في رفع الصورة',
-            'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+            'error' => $e->getMessage()
         ], 500);
     }
 }
@@ -521,29 +501,16 @@ public function uploadProfileImage(Request $request)
                 'password' => Hash::make($request->new_password)
             ]);
 
-            // إلغاء جلسات Sanctum الأخرى وتوكن "تذكرني"،
-            // مع بقاء جلسة الجهاز الحالي.
-            $currentToken = $user->currentAccessToken();
-            $currentTokenId = $currentToken instanceof \Laravel\Sanctum\PersonalAccessToken
-                ? $currentToken->id
-                : null;
-            $user->tokens()
-                ->when($currentTokenId, fn ($query) => $query->where('id', '!=', $currentTokenId))
-                ->delete();
-            app(RememberTokenService::class)->revoke($user);
-
             return response()->json([
                 'success' => true,
                 'message' => 'تم تغيير كلمة المرور بنجاح'
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تغيير كلمة المرور',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -561,7 +528,7 @@ public function uploadProfileImage(Request $request)
     {
         try {
             $validator = Validator::make($request->all(), [
-                'email' => 'required|email',
+                'email' => 'required|email|exists:users,email',
             ]);
 
             if ($validator->fails()) {
@@ -572,24 +539,14 @@ public function uploadProfileImage(Request $request)
                 ], 422);
             }
 
-            // استجابة موحدة سواء وجد البريد أم لا وسواء نجح الإرسال أم فشل
-            $uniformResponse = response()->json([
-                'success' => true,
-                'message' => 'إذا كان البريد مسجلا لدينا، فسيصلك رابط إعادة تعيين كلمة المرور'
-            ]);
-
             $user = User::where('email', $request->email)->first();
-
-            if (!$user) {
-                return $uniformResponse;
-            }
-
+            
             $token = Str::random(60);
-
+            
             DB::table('password_reset_tokens')->updateOrInsert(
                 ['email' => $request->email],
                 [
-                    'token' => hash('sha256', $token),
+                    'token' => Hash::make($token),
                     'created_at' => now()
                 ]
             );
@@ -646,16 +603,17 @@ public function uploadProfileImage(Request $request)
                         ");
             });
 
-            return $uniformResponse;
+            return response()->json([
+                'success' => true,
+                'message' => 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني'
+            ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('Forgot Password Error: ' . $e->getMessage());
-            return $uniformResponse ?? response()->json([
-                'success' => true,
-                'message' => 'إذا كان البريد مسجلا لدينا، فسيصلك رابط إعادة تعيين كلمة المرور'
-            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ في طلب إعادة تعيين كلمة المرور: ' . $e->getMessage()
+            ], 500);
         }
     }
 
@@ -672,7 +630,7 @@ public function uploadProfileImage(Request $request)
     {
         try {
             $validator = Validator::make($request->all(), [
-                'email' => 'required|email',
+                'email' => 'required|email|exists:users,email',
                 'token' => 'required|string',
                 'password' => 'required|string|min:8|confirmed',
             ]);
@@ -696,7 +654,7 @@ public function uploadProfileImage(Request $request)
                 ], 400);
             }
 
-            if (!hash_equals($resetRecord->token, hash('sha256', $request->token))) {
+            if (!Hash::check($request->token, $resetRecord->token)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'الرابط غير صالح أو منتهي الصلاحية'
@@ -712,14 +670,6 @@ public function uploadProfileImage(Request $request)
             }
 
             $user = User::where('email', $request->email)->first();
-
-            if (!$user) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'الرابط غير صالح أو منتهي الصلاحية'
-                ], 400);
-            }
-
             $user->password = Hash::make($request->password);
             $user->save();
 
@@ -727,23 +677,17 @@ public function uploadProfileImage(Request $request)
                 ->where('email', $request->email)
                 ->delete();
 
-            // إلغاء كل الجلسات بعد إعادة التعيين
-            $user->tokens()->delete();
-            app(RememberTokenService::class)->revoke($user);
-
             return response()->json([
                 'success' => true,
                 'message' => 'تم إعادة تعيين كلمة المرور بنجاح'
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('Reset Password Error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في إعادة تعيين كلمة المرور',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -757,7 +701,7 @@ public function uploadProfileImage(Request $request)
 
             Mail::send([], [], function ($message) use ($user, $verificationUrl) {
                 $message->to($user->email)
-                        ->subject('تفعيل حسابك - واعي')
+                        ->subject('تفعيل حسابك - وعي')
                         ->html("
                             <!DOCTYPE html>
                             <html dir='rtl'>
@@ -796,8 +740,6 @@ public function uploadProfileImage(Request $request)
             
             Log::info('تم إرسال بريد التفعيل إلى: ' . $user->email);
             
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('فشل إرسال بريد التفعيل: ' . $e->getMessage());
             throw $e;
@@ -833,11 +775,9 @@ public function uploadProfileImage(Request $request)
 
             return $this->verificationResponse('تم التفعيل بنجاح!','', true);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('Verify Email Error: ' . $e->getMessage());
-            return $this->verificationResponse('حدث خطأ', 'حدث خطأ في تفعيل الحساب، حاول مرة أخرى', false);
+            return $this->verificationResponse('حدث خطأ', 'حدث خطأ في تفعيل الحساب: ' . $e->getMessage(), false);
         }
     }
 
@@ -966,7 +906,7 @@ public function uploadProfileImage(Request $request)
     {
         try {
             $validator = Validator::make($request->all(), [
-                'email' => 'required|email',
+                'email' => 'required|email|exists:users,email',
             ]);
 
             if ($validator->fails()) {
@@ -979,24 +919,26 @@ public function uploadProfileImage(Request $request)
 
             $user = User::where('email', $request->email)->first();
 
-            // يرسل فقط إن وجد حساب غير مفعل، وتبقى الاستجابة موحدة
-            if ($user && !$user->email_verified_at) {
-                $this->sendVerificationEmail($user);
+            if ($user->email_verified_at) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'البريد الإلكتروني مفعل بالفعل'
+                ], 400);
             }
+
+            $this->sendVerificationEmail($user);
 
             return response()->json([
                 'success' => true,
-                'message' => 'إذا كان البريد مسجلا وغير مفعل، فسيصلك رابط التفعيل'
+                'message' => 'تم إعادة إرسال رابط التفعيل إلى بريدك الإلكتروني'
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('Resend Verification Error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في إعادة إرسال رابط التفعيل',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }

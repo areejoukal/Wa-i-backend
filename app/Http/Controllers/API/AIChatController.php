@@ -245,8 +245,6 @@ class AIChatController extends Controller
                 ]
             ];
             
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('Error fetching user data: ' . $e->getMessage());
             return [];
@@ -609,8 +607,6 @@ class AIChatController extends Controller
                 throw new \Exception('فشل في الاتصال (خطأ ' . $statusCode . ')');
             }
             
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('OpenAI Call Exception: ' . $e->getMessage());
             throw new \Exception('فشل في الاتصال بالذكاء الاصطناعي: ' . $e->getMessage());
@@ -721,8 +717,6 @@ class AIChatController extends Controller
                 ]
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::error('Motivational Message Error: ' . $e->getMessage());
             
@@ -774,8 +768,6 @@ class AIChatController extends Controller
                     'ai_generated' => true
                 ]
             ]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             Log::warning('AI reflection failed, using fallback: ' . $e->getMessage());
             
@@ -865,250 +857,9 @@ private function generateReflectionWithAI(string $taskName, string $category, st
         
         return $response;
 
-    } catch (\Illuminate\Validation\ValidationException $e) {
-        throw $e;
     } catch (\Exception $e) {
         Log::error('AI Reflection Generation Failed: ' . $e->getMessage());
         throw new \Exception('فشل توليد رسالة التأمل: ' . $e->getMessage());
     }
 }
-
-    /**
-     * توليد نص عبر مزود الذكاء الاصطناعي الحالي، أو fallback محلي صادق.
-     * يرجع [النص، المصدر] حيث المصدر ai أو local_fallback.
-     */
-    private function generateTextWithFallback(string $systemPrompt, string $userPrompt, string $fallback): array
-    {
-        try {
-            $text = trim($this->callOpenAI([
-                ['role' => 'system', 'content' => $systemPrompt],
-                ['role' => 'user', 'content' => $userPrompt],
-            ]));
-
-            if ($text !== '') {
-                return [$text, 'ai'];
-            }
-        } catch (\Exception $e) {
-            Log::warning('AI generation failed, using local fallback: ' . $e->getMessage());
-        }
-
-        return [$fallback, 'local_fallback'];
-    }
-
-    private function aiResponse(array $data, string $source)
-    {
-        $data['source'] = $source;
-        $data['ai_generated'] = $source === 'ai';
-        $data['fallback'] = $source !== 'ai';
-
-        return response()->json(['success' => true, 'data' => $data]);
-    }
-
-    /** رسالة تأمل محلية عند غياب الذكاء الاصطناعي. */
-    private function generateFallbackReflection(string $taskName, string $category, string $userName): string
-    {
-        $templates = [
-            "{$userName}، إنجازك «{$taskName}» خطوة حقيقية في {$category}. لاحظ شعورك الآن، ودع هذا الزخم يحملك للخطوة التالية بهدوء.",
-            "{$userName}، أكملت «{$taskName}» وهذا يعني أنك اخترت نفسك اليوم في {$category}. ما أصغر خطوة تالية تريدها؟",
-            "{$userName}، «{$taskName}» صارت خلفك، وبقي أثرها في {$category}. خذ نفسا عميقا واحتفل بهذا التقدم الصغير.",
-        ];
-
-        return $templates[abs(crc32($taskName . $category)) % count($templates)];
-    }
-
-    public function generateNotification(Request $request)
-    {
-        $validated = $request->validate([
-            'title' => 'nullable|string|max:120',
-            'message' => 'nullable|string|max:500',
-            'type' => 'nullable|string|max:50',
-        ]);
-
-        $user = Auth::user();
-        $fallback = 'مرحبا ' . $user->name . '، خذ لحظة لمراجعة مهامك اليوم واختر خطوة صغيرة واحدة تبدأ بها الآن.';
-        [$message, $source] = $this->generateTextWithFallback(
-            'أنت مساعد وعي. اكتب إشعارا عربيا قصيرا ومشجعا في جملة أو جملتين دون مبالغة.',
-            'نوع الإشعار: ' . ($validated['type'] ?? 'تذكير') . '، العنوان: ' . ($validated['title'] ?? '') . '، السياق: ' . ($validated['message'] ?? ''),
-            $fallback
-        );
-
-        return $this->aiResponse([
-            'title' => $validated['title'] ?? 'وعي',
-            'message' => $message,
-        ], $source);
-    }
-
-    public function analyzeMood(Request $request)
-    {
-        $validated = $request->validate([
-            'mood' => 'nullable|string|max:50',
-            'note' => 'nullable|string|max:500',
-        ]);
-
-        $user = Auth::user();
-        $recent = Mood::where('user_id', $user->id)
-            ->where('created_at', '>=', now()->subDays(7))
-            ->count();
-        $fallback = 'سجلت مزاجك ' . $recent . ' مرة في آخر سبعة أيام. الاستمرارية نفسها وعي: لاحظ ما يرفع طاقتك وما يستنزفها، وكرر الأول بجرعات صغيرة.';
-        [$analysis, $source] = $this->generateTextWithFallback(
-            'أنت مساعد وعي. حلل المزاج بلطف ودون تشخيص طبي، وقدم اقتراحا عمليا واحدا بالعربية.',
-            'المزاج الحالي: ' . ($validated['mood'] ?? 'غير محدد') . '، ملاحظة المستخدم: ' . ($validated['note'] ?? '') . '، عدد تسجيلات آخر أسبوع: ' . $recent,
-            $fallback
-        );
-
-        return $this->aiResponse(['analysis' => $analysis], $source);
-    }
-
-    public function suggestTasks(Request $request)
-    {
-        $validated = $request->validate([
-            'goal' => 'nullable|string|max:255',
-            'category' => 'nullable|string|max:50',
-        ]);
-
-        $fallbackList = [
-            'اكتب أهم ثلاث مهام لليوم ورتبها بالأولوية',
-            'أنجز مهمة صغيرة لا تتجاوز عشر دقائق الآن',
-            'راجع مهام الغد قبل نهاية اليوم',
-        ];
-        [$text, $source] = $this->generateTextWithFallback(
-            'أنت مساعد وعي. اقترح ثلاث مهام عربية قصيرة وقابلة للتنفيذ، كل مهمة في سطر.',
-            'الهدف: ' . ($validated['goal'] ?? 'تنظيم اليوم') . '، الفئة: ' . ($validated['category'] ?? 'عام'),
-            implode("\n", $fallbackList)
-        );
-
-        $suggestions = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $text))));
-
-        return $this->aiResponse(['suggestions' => $suggestions ?: $fallbackList], $source);
-    }
-
-    public function getMotivationalQuote(Request $request)
-    {
-        $quotes = [
-            'الخطوة الصغيرة اليوم أصدق من خطة كبيرة مؤجلة.',
-            'وعيك بنفسك بداية كل تغيير حقيقي.',
-            'لا تنتظر الحماس؛ ابدأ صغيرا وسيأتي الزخم.',
-            'تقدمك البطيء ما زال تقدما ما دمت مستمرا.',
-        ];
-        $fallback = $quotes[(int) date('z') % count($quotes)];
-        [$quote, $source] = $this->generateTextWithFallback(
-            'اكتب عبارة تحفيزية عربية واحدة قصيرة وأصلية دون نسبة لقائل.',
-            'عبارة لبداية يوم منتج وهادئ',
-            $fallback
-        );
-
-        return $this->aiResponse(['quote' => $quote], $source);
-    }
-
-    public function mentalTraining(Request $request)
-    {
-        $validated = $request->validate([
-            'type' => 'nullable|string|max:50',
-        ]);
-
-        $steps = [
-            'اجلس بظهر مستقيم وأرخ كتفيك',
-            'استنشق ببطء لأربع عدات',
-            'احبس النفس لعدتين',
-            'ازفر ببطء لست عدات',
-            'كرر خمس مرات ولاحظ جسدك دون حكم',
-        ];
-        [$exercise, $source] = $this->generateTextWithFallback(
-            'أنت مدرب يقظة ذهنية. قدم تمرينا عربيا قصيرا وآمنا في خطوات مرقمة.',
-            'نوع التمرين: ' . ($validated['type'] ?? 'تنفس وتهدئة'),
-            implode("\n", $steps)
-        );
-
-        return $this->aiResponse(['exercise' => $exercise, 'steps' => $steps], $source);
-    }
-
-    public function weeklyReview(Request $request)
-    {
-        $user = Auth::user();
-        $since = now()->subDays(7);
-        $stats = [
-            'tasks_total' => Task::where('user_id', $user->id)->where('created_at', '>=', $since)->count(),
-            'tasks_completed' => Task::where('user_id', $user->id)->where('is_completed', true)->where('updated_at', '>=', $since)->count(),
-            'mood_entries' => Mood::where('user_id', $user->id)->where('created_at', '>=', $since)->count(),
-            'achievements' => Achievement::where('user_id', $user->id)->where('created_at', '>=', $since)->count(),
-        ];
-        $fallback = 'في آخر سبعة أيام أنجزت ' . $stats['tasks_completed'] . ' من ' . $stats['tasks_total']
-            . ' مهمة، وسجلت مزاجك ' . $stats['mood_entries'] . ' مرة. راجع ما نجح وكرره، وخفف ما أثقلك دون جلد ذات.';
-        [$review, $source] = $this->generateTextWithFallback(
-            'أنت مساعد وعي. اكتب مراجعة أسبوعية عربية موجزة ومشجعة بناء على الأرقام فقط دون اختراع بيانات.',
-            'إحصائيات الأسبوع: ' . json_encode($stats, JSON_UNESCAPED_UNICODE),
-            $fallback
-        );
-
-        return $this->aiResponse(['review' => $review, 'stats' => $stats], $source);
-    }
-
-    public function retryChat(Request $request)
-    {
-        $validated = $request->validate([
-            'message' => 'nullable|string|max:1000',
-            'history_id' => 'nullable|integer',
-            'context' => 'nullable|string|max:50',
-        ]);
-
-        $user = Auth::user();
-        $message = $validated['message'] ?? null;
-
-        if (!empty($validated['history_id'])) {
-            $previous = AIChatHistory::where('user_id', $user->id)->find($validated['history_id']);
-            if (!$previous) {
-                return response()->json(['success' => false, 'message' => 'المحادثة غير موجودة'], 404);
-            }
-            $message = $previous->user_message;
-        }
-
-        if (!$message) {
-            return response()->json([
-                'success' => false,
-                'message' => 'بيانات غير صحيحة',
-                'errors' => ['message' => ['أرسل رسالة أو معرف محادثة سابقة']],
-            ], 422);
-        }
-
-        $context = $validated['context'] ?? 'general';
-        [$response, $source] = $this->generateTextWithFallback(
-            'أنت مساعد وعي، أجب بالعربية بلطف وإيجاز ودون تشخيص طبي.',
-            $message,
-            $this->generateFallbackResponse($message, $user, $context)
-        );
-
-        AIChatHistory::create([
-            'user_id' => $user->id,
-            'user_message' => $message,
-            'ai_response' => $response,
-            'context' => $context,
-        ]);
-
-        return $this->aiResponse(['response' => $response, 'context_used' => $context], $source);
-    }
-
-    public function getHistory(Request $request)
-    {
-        $validated = $request->validate([
-            'limit' => 'nullable|integer|min:1|max:100',
-        ]);
-
-        $history = AIChatHistory::where('user_id', Auth::id())
-            ->orderBy('created_at', 'desc')
-            ->limit($validated['limit'] ?? 50)
-            ->get(['id', 'user_message', 'ai_response', 'context', 'created_at']);
-
-        return response()->json(['success' => true, 'data' => ['history' => $history]]);
-    }
-
-    public function deleteHistory(int $id)
-    {
-        $deleted = AIChatHistory::where('user_id', Auth::id())->whereKey($id)->delete();
-
-        if (!$deleted) {
-            return response()->json(['success' => false, 'message' => 'المحادثة غير موجودة'], 404);
-        }
-
-        return response()->json(['success' => true, 'message' => 'تم حذف المحادثة']);
-    }
 }

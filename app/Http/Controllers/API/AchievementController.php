@@ -54,13 +54,11 @@ class AchievementController extends Controller
                 ]
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب بيانات الإنجازات',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -101,13 +99,11 @@ class AchievementController extends Controller
                 'data' => $achievement
             ], 201);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في إضافة الإنجاز',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -154,13 +150,11 @@ class AchievementController extends Controller
                 ]
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب إحصائيات الإنجازات',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -184,13 +178,11 @@ class AchievementController extends Controller
                 ]
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في جلب تاريخ الإنجازات',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -201,14 +193,13 @@ class AchievementController extends Controller
         try {
             $achievement = Achievement::where('user_id', Auth::id())->findOrFail($id);
 
-            $validated = $request->validate([
+            $request->validate([
                 'percentage' => 'sometimes|integer|min:0|max:100',
                 'category' => 'sometimes|string|max:50',
                 'date' => 'sometimes|date',
             ]);
 
-            // البيانات المتحقق منها فقط؛ لا يمكن تغيير user_id
-            $achievement->update($validated);
+            $achievement->update($request->all());
 
             return response()->json([
                 'success' => true,
@@ -216,34 +207,13 @@ class AchievementController extends Controller
                 'data' => $achievement
             ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تحديث الإنجاز',
-                'error' => 'حدث خطأ داخلي، حاول مرة أخرى'
+                'error' => $e->getMessage()
             ], 500);
         }
-    }
-
-
-    //Delete an achievement record owned by the authenticated user
-    public function destroy(int $id)
-    {
-        $deleted = Achievement::where('user_id', Auth::id())->whereKey($id)->delete();
-
-        if (!$deleted) {
-            return response()->json([
-                'success' => false,
-                'message' => 'الإنجاز غير موجود'
-            ], 404);
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'تم حذف الإنجاز بنجاح'
-        ]);
     }
 
     //Generate achievement badges based on user activity and performance

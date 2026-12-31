@@ -12,8 +12,7 @@ class Challenge extends Model
     protected $fillable = [
         'category',
         'tag', 
-        'title',
-        'description'
+        'title'
     ];
     
     public function userChallenges()
